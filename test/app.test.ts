@@ -156,6 +156,11 @@ describe('ad.network', () => {
     expect(html).toContain('Ads, the simple way.')
     expect(html).toContain('href="/advertise"')
     expect(html).toContain('ring-bar')
+    // The shared footer renders badge images from ~16 hosts: images (only) may load from any https host.
+    const csp = home.headers.get('content-security-policy') ?? ''
+    expect(csp).toContain("img-src 'self' data: https:;")
+    expect(csp).toContain("default-src 'none'")
+    expect(csp).toContain("connect-src 'self' https://crawlproof.com https://pit.world;")
     expect(html).toContain('<a class="ring-start" href="https://pit.world/start">Start building here…</a>')
     expect((await t.req('/help')).status).toBe(200)
     const sh = await t.req('/install.sh')
